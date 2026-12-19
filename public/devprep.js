@@ -414,12 +414,24 @@ function cards() {
 <p class="mu" style="text-align:center;font-size:13px">${Object.values(S.fc.st).filter((x) => x == "k").length} known · ${Object.values(S.fc.st).filter((x) => x == "r").length} marked for review</p>`;
 }
 function progress() {
-  const s = stats(),
-    days = ["M", "T", "W", "T", "F", "S", "S"],
-    hs = [40, 65, 30, 80, 55, 90, 70];
+  const s = stats();
+
+  const days = [
+    ["M", 3],
+    ["T", 5],
+    ["W", 2],
+    ["T", 8],
+    ["F", 4],
+    ["S", 0],
+    ["S", 6],
+  ];
+
+  const maxActivity = Math.max(...days.map((x) => x[1]), 1);
+
   const bt = Object.entries(s.by)
     .map(([t, [c, n]]) => [t, Math.round((c / n) * 100)])
     .sort((a, b) => b[1] - a[1]);
+
   return `<span class="tag">// analytics</span><h1 style="font-size:34px">Progress</h1><div class="grid g4">${[
     [s.q, "Questions answered"],
     [s.acc + "%", "Accuracy"],
@@ -432,13 +444,100 @@ function progress() {
         `<div class="glass stat"><b>${x[0]}</b><small>${x[1]}</small></div>`,
     )
     .join("")}</div>
-<div class="grid g2" style="margin-top:14px"><div class="glass stat"><b style="font-size:16px;margin-bottom:12px">Accuracy by topic</b>${bt.map((x) => `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${x[0]}</span><span class="mono mu">${x[1]}%</span></div><div class="bar"><i data-w="${x[1]}" style="width:0"></i></div></div>`).join("")}</div>
-<div class="glass stat"><b style="font-size:16px;margin-bottom:12px">Weekly activity</b><div class="cols">${hs.map((h, i) => `<div><i data-h="${h}" style="height:0"></i>${days[i]}</div>`).join("")}</div><div class="cat" style="margin:18px 0 8px">Weak areas</div><div class="chips">${
-    bt
-      .filter((x) => x[1] < 75)
-      .map((x) => `<span class="chip no">${x[0]} ${x[1]}%</span>`)
-      .join("") || '<span class="mu">None yet</span>'
-  }</div></div></div>
+
+<div class="grid g2" style="margin-top:14px">
+
+<div class="glass stat">
+  <b style="font-size:16px;margin-bottom:12px">Accuracy by topic</b>
+
+  ${bt
+    .map(
+      (x) =>
+        `<div style="margin:10px 0">
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span>${x[0]}</span>
+            <span class="mono mu">${x[1]}%</span>
+          </div>
+          <div class="bar">
+            <i data-w="${x[1]}" style="width:0"></i>
+          </div>
+        </div>`,
+    )
+    .join("")}
+</div>
+
+<div class="glass stat">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+    <b style="font-size:16px">Weekly activity</b>
+    <span class="mu" style="font-size:12px">Questions</span>
+  </div>
+
+  <div class="cols" style="height:180px;align-items:end;padding-top:18px">
+
+    ${days
+      .map(([day, count]) => {
+        const height =
+          count === 0
+            ? 4
+            : Math.max(12, Math.round((count / maxActivity) * 125));
+
+        return `
+          <div style="
+            height:150px;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:flex-end;
+            gap:6px;
+          ">
+
+            <span style="
+              font-size:12px;
+              color:var(--tx);
+              font-family:'JetBrains Mono',monospace;
+              min-height:16px;
+            ">${count}</span>
+
+            <i style="
+              display:block;
+              width:22px;
+              height:${height}px;
+              border-radius:7px 7px 3px 3px;
+              background:linear-gradient(180deg,var(--a),var(--p));
+              box-shadow:0 0 14px rgba(94,224,255,.16);
+            "></i>
+
+            <span style="
+              font-size:12px;
+              color:var(--mu);
+              height:18px;
+            ">${day}</span>
+
+          </div>
+        `;
+      })
+      .join("")}
+
+  </div>
+
+  <div class="cat" style="margin:18px 0 8px">Weak areas</div>
+
+  <div class="chips">
+    ${
+      bt
+        .filter((x) => x[1] < 75)
+        .map(
+          (x) =>
+            `<span class="chip no">${x[0]} ${x[1]}%</span>`,
+        )
+        .join("") || '<span class="mu">None yet</span>'
+    }
+  </div>
+
+</div>
+</div>
+
 <h2>Recent sessions</h2>${hist(S.hist.slice(0, 4))}`;
 }
 const hist = (a) =>

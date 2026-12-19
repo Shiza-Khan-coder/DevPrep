@@ -1,26 +1,14 @@
-import './globals.css';
+import "./globals.css";
 
 export const metadata = {
-  title: 'DevPrep — Developer Interview Preparation',
+  title: "DevPrep — Developer Interview Preparation",
   description:
-    'A developer interview preparation platform with topic-based practice, quizzes, flashcards, and progress tracking.',
-};
-
-export const viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
+    "A developer interview preparation platform with topic-based practice, quizzes, flashcards, and progress tracking.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body>{children}</body>
     </html>
   );
